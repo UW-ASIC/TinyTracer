@@ -9,7 +9,7 @@ MAX_CYCLES = 200
 
 async def tick(dut):
     await RisingEdge(dut.clk)
-    await Timer(1, unit = "ns")
+    await Timer(1, units = "ns")
 
 async def setup(dut):
     cocotb.start_soon(Clock(dut.clk, CLK_NS, units="ns").start())
