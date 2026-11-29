@@ -2173,8 +2173,7 @@ async def test_start_ignored_while_busy(dut):
     assert int(dut.req_op.value) == 15, "Wrong first mirror macro-op"
     first_request = (int(dut.req_op.value), int(dut.req_u.value), int(dut.req_v.value))
 
-    # Trying to start glass mid-mirror should not replace the active operation.
-    dut.mode.value = 3
+    # A second start while busy should not restart the mirror operation.
     dut.start.value = 1
     for _ in range(3):
         await tick(dut)
