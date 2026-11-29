@@ -133,13 +133,13 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
 
     dut.resp_result.value = pack_vec3(dot_result, 0, 0, DIR_FRAC)
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 1, "Dot product was not written to scratch[0]"
     assert int(dut.scratch_wdata.value) == (pack_vec3(dot_result, 0, 0, DIR_FRAC) & 0xFFFF), "Incorrect dot product written to scratch"
     await tick(dut)
     dut.scratch.value = pack_vec3(dot_result, 0, 0, DIR_FRAC) & 0xFFFF
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Multiply by 2.
     received_request = False
@@ -249,7 +249,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
     dut.resp_result.value = expected_direction
     dut.resp_valid.value = 1
 
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     if int(dut.d_we.value) == 1:
         assert int(dut.d_wdata.value) == expected_direction, "Incorrect reflected direction"
@@ -298,7 +298,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
     dut.resp_result.value = pack_vec3(*offset, POS_FRAC)
     dut.resp_valid.value = 1
 
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     if int(dut.d_we.value) == 1:
         assert int(dut.d_wdata.value) == expected_direction, "Incorrect reflected direction"
@@ -349,7 +349,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
     done_seen = False
 
     for i in range(MAX_CYCLES):
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         if int(dut.o_we.value) == 1:
             assert int(dut.o_wdata.value) == expected_origin, "Incorrect new origin"
@@ -372,7 +372,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
     assert direction_written, "Reflected direction was never written"
     assert origin_written, "New origin was never written"
 
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.done.value) == 0, "done did not clear"
 
 
@@ -523,7 +523,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     phi = fixed16(float16(w) * float16(25736))
     dut.resp_result.value = phi
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 1, "Incorrect scratch write for phi"
     assert int(dut.scratch_wdata.value) == (phi & 0xFFFF), "Incorrect scratch data for phi"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for phi"
@@ -533,7 +533,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     dut.resp_valid.value = 0
     scratch[0] = phi & 0xFFFF
     dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Z squared.
     received_request = False
@@ -553,7 +553,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     if test_handshake:
         await check_request_stall(dut)
     dut.req_ready.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 2, "Expected scratch[1] write with Z request"
     assert int(dut.scratch_wdata.value) == z, "Incorrect Z scratch write"
     await tick(dut)
@@ -566,14 +566,14 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     z_squared = fixed16(float16(z) ** 2)
     dut.resp_result.value = z_squared
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for z squared"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for z squared"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for z squared"
     assert int(dut.done.value) == 0, "Incorrect done for z squared"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # One minus Z squared.
     received_request = False
@@ -600,14 +600,14 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     one_minus_z = fixed16(1 - float16(z_squared))
     dut.resp_result.value = one_minus_z
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for one minus z squared"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for one minus z squared"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for one minus z squared"
     assert int(dut.done.value) == 0, "Incorrect done for one minus z squared"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Rho square root.
     received_request = False
@@ -633,7 +633,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     rho = fixed16(math.sqrt(max(0, float16(one_minus_z))))
     dut.resp_result.value = rho
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 4, "Incorrect scratch write for rho"
     assert int(dut.scratch_wdata.value) == (rho & 0xFFFF), "Incorrect scratch data for rho"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for rho"
@@ -643,7 +643,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     dut.resp_valid.value = 0
     scratch[2] = rho & 0xFFFF
     dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Rho times cos(phi).
     received_request = False
@@ -670,7 +670,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     rcos = fixed16(float16(rho) * math.cos(float16(phi)))
     dut.resp_result.value = rcos
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 8, "Incorrect scratch write for rho cos"
     assert int(dut.scratch_wdata.value) == (rcos & 0xFFFF), "Incorrect scratch data for rho cos"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for rho cos"
@@ -680,7 +680,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     dut.resp_valid.value = 0
     scratch[3] = rcos & 0xFFFF
     dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Phi minus pi/2.
     received_request = False
@@ -707,14 +707,14 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     phi_minus = fixed16(float16(phi) - float16(25736))
     dut.resp_result.value = phi_minus
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for phi minus pi/2"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for phi minus pi/2"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for phi minus pi/2"
     assert int(dut.done.value) == 0, "Incorrect done for phi minus pi/2"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Rho times sin(phi).
     received_request = False
@@ -741,14 +741,14 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     rsin = fixed16(float16(rho) * math.cos(float16(phi_minus)))
     dut.resp_result.value = rsin
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for rho sin"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for rho sin"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for rho sin"
     assert int(dut.done.value) == 0, "Incorrect done for rho sin"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Add normal and random vector.
     received_request = False
@@ -779,7 +779,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     added = 0 if zero_sum else result_vec(tuple(n + r for n, r in zip(normal, random_direction)))
     dut.resp_result.value = added
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for n plus r"
     assert int(dut.d_we.value) == int(zero_sum), "Incorrect direction write enable for n plus r"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for n plus r"
@@ -789,7 +789,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     dut.resp_valid.value = 0
     if zero_sum:
         dut.ray_d.value = pack_vec3(*normal, DIR_FRAC)
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     if not zero_sum:
         # Normalize matte direction.
@@ -818,7 +818,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         normalized = result_vec((a / length, b / length, c / length))
         dut.resp_result.value = normalized
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for normalize matte"
         assert int(dut.d_we.value) == 1, "Incorrect direction write enable for normalize matte"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for normalize matte"
@@ -827,7 +827,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
         dut.resp_valid.value = 0
         dut.ray_d.value = normalized
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
     # Push the origin away from the surface.
     # Push-off normal scale.
@@ -855,14 +855,14 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     offset = pack_vec3(*(0.03125 * n for n in normal), POS_FRAC)
     dut.resp_result.value = offset
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for push-off scale"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for push-off scale"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for push-off scale"
     assert int(dut.done.value) == 0, "Incorrect done for push-off scale"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Push-off origin add.
     received_request = False
@@ -889,7 +889,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     new_origin = pack_vec3(*(o + 0.03125 * n for o, n in zip(origin, normal)), POS_FRAC)
     dut.resp_result.value = new_origin
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for push-off origin"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for push-off origin"
     assert int(dut.o_we.value) == 1, "Incorrect origin write enable for push-off origin"
@@ -898,7 +898,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
     await tick(dut)
     dut.resp_valid.value = 0
     dut.ray_o.value = new_origin
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     assert int(dut.req_valid.value) == 0, "More requests after matte finished"
 
@@ -953,7 +953,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     dot = fixed16(sum(d * n for d, n in zip(components(pack_vec3(*direction, DIR_FRAC)), components(pack_vec3(*normal, DIR_FRAC)))))
     dut.resp_result.value = dot
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 1, "Incorrect scratch write for glass dot"
     assert int(dut.scratch_wdata.value) == (dot & 0xFFFF), "Incorrect scratch data for glass dot"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass dot"
@@ -963,7 +963,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     dut.resp_valid.value = 0
     scratch[0] = dot & 0xFFFF
     dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Cosine theta.
     received_request = False
@@ -990,7 +990,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     cosine = fixed16(-float16(dot))
     dut.resp_result.value = cosine
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 2, "Incorrect scratch write for glass cosine"
     assert int(dut.scratch_wdata.value) == (cosine & 0xFFFF), "Incorrect scratch data for glass cosine"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass cosine"
@@ -1000,7 +1000,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     dut.resp_valid.value = 0
     scratch[1] = cosine & 0xFFFF
     dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Cosine squared.
     received_request = False
@@ -1027,14 +1027,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     cosine_squared = fixed16(float16(cosine) ** 2)
     dut.resp_result.value = cosine_squared
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass cosine squared"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass cosine squared"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass cosine squared"
     assert int(dut.done.value) == 0, "Incorrect done for glass cosine squared"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # One minus cosine squared.
     received_request = False
@@ -1061,14 +1061,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     sin_squared = fixed16(1 - float16(cosine_squared))
     dut.resp_result.value = sin_squared
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass sin squared"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass sin squared"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass sin squared"
     assert int(dut.done.value) == 0, "Incorrect done for glass sin squared"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Eta times sin squared.
     received_request = False
@@ -1096,14 +1096,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     eta_sin = fixed16(float16(eta) * float16(sin_squared))
     dut.resp_result.value = eta_sin
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for eta sin squared"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for eta sin squared"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for eta sin squared"
     assert int(dut.done.value) == 0, "Incorrect done for eta sin squared"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Eta squared times sin squared.
     received_request = False
@@ -1130,14 +1130,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     eta_squared_sin = fixed16(float16(eta) * float16(eta_sin))
     dut.resp_result.value = eta_squared_sin
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for eta squared sin squared"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for eta squared sin squared"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for eta squared sin squared"
     assert int(dut.done.value) == 0, "Incorrect done for eta squared sin squared"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # K discriminant.
     received_request = False
@@ -1164,7 +1164,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     k = fixed16(1 - float16(eta_squared_sin))
     dut.resp_result.value = k
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 4, "Incorrect scratch write for glass k"
     assert int(dut.scratch_wdata.value) == (k & 0xFFFF), "Incorrect scratch data for glass k"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass k"
@@ -1174,7 +1174,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     dut.resp_valid.value = 0
     scratch[2] = k & 0xFFFF
     dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     if path != "tir":
         # One minus cosine.
@@ -1202,7 +1202,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         x = fixed16(1 - float16(cosine))
         dut.resp_result.value = x
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 8, "Incorrect scratch write for glass 1-cosine"
         assert int(dut.scratch_wdata.value) == (x & 0xFFFF), "Incorrect scratch data for glass 1-cosine"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass 1-cosine"
@@ -1212,7 +1212,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         dut.resp_valid.value = 0
         scratch[3] = x & 0xFFFF
         dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Schlick X squared.
         received_request = False
@@ -1239,14 +1239,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         x2 = fixed16(float16(x) ** 2)
         dut.resp_result.value = x2
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass x squared"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass x squared"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass x squared"
         assert int(dut.done.value) == 0, "Incorrect done for glass x squared"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Schlick X fourth.
         received_request = False
@@ -1273,14 +1273,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         x4 = fixed16(float16(x2) ** 2)
         dut.resp_result.value = x4
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass x fourth"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass x fourth"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass x fourth"
         assert int(dut.done.value) == 0, "Incorrect done for glass x fourth"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Schlick X fifth.
         received_request = False
@@ -1307,14 +1307,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         x5 = fixed16(float16(x4) * float16(x))
         dut.resp_result.value = x5
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass x fifth"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass x fifth"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass x fifth"
         assert int(dut.done.value) == 0, "Incorrect done for glass x fifth"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Schlick scale.
         received_request = False
@@ -1341,14 +1341,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         schlick = fixed16(float16(x5) * float16(15729))
         dut.resp_result.value = schlick
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass schlick scale"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass schlick scale"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass schlick scale"
         assert int(dut.done.value) == 0, "Incorrect done for glass schlick scale"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Schlick reflectance.
         received_request = False
@@ -1375,14 +1375,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         reflectance = fixed16(float16(schlick) + float16(655))
         dut.resp_result.value = reflectance
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass reflectance"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass reflectance"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass reflectance"
         assert int(dut.done.value) == 0, "Incorrect done for glass reflectance"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Schlick compare.
         received_request = False
@@ -1412,14 +1412,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         compare_result = fixed16(-0.1 if path == "reflect" else 0.1)
         dut.resp_result.value = compare_result
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass comparison"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass comparison"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass comparison"
         assert int(dut.done.value) == 0, "Incorrect done for glass comparison"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
     if path in ("tir", "reflect"):
         # Reflection dot doubled.
@@ -1447,14 +1447,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         doubled_dot = fixed16(2 * float16(dot))
         dut.resp_result.value = doubled_dot
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass reflection double dot"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass reflection double dot"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass reflection double dot"
         assert int(dut.done.value) == 0, "Incorrect done for glass reflection double dot"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Reflection scale normal.
         received_request = False
@@ -1481,14 +1481,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         scaled_normal = result_vec(tuple(float16(doubled_dot) * n for n in components(pack_vec3(*normal, DIR_FRAC))))
         dut.resp_result.value = scaled_normal
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass reflection scale"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass reflection scale"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass reflection scale"
         assert int(dut.done.value) == 0, "Incorrect done for glass reflection scale"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Reflection subtraction.
         received_request = False
@@ -1515,7 +1515,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         reflected = result_vec(tuple(d - n for d, n in zip(components(pack_vec3(*direction, DIR_FRAC)), components(scaled_normal))))
         dut.resp_result.value = reflected
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass reflected direction"
         assert int(dut.d_we.value) == 1, "Incorrect direction write enable for glass reflected direction"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass reflected direction"
@@ -1524,7 +1524,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
         dut.resp_valid.value = 0
         dut.ray_d.value = reflected
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
     else:
         # Refraction eta times direction.
@@ -1552,7 +1552,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         eta_direction = result_vec(tuple(float16(eta) * d for d in components(pack_vec3(*direction, DIR_FRAC))))
         dut.resp_result.value = eta_direction
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass eta times direction"
         assert int(dut.d_we.value) == 1, "Incorrect direction write enable for glass eta times direction"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass eta times direction"
@@ -1561,7 +1561,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
         dut.resp_valid.value = 0
         dut.ray_d.value = eta_direction
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Refraction square root K.
         received_request = False
@@ -1587,7 +1587,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         sqrt_k = fixed16(math.sqrt(float16(k)))
         dut.resp_result.value = sqrt_k
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 16, "Incorrect scratch write for glass sqrt k"
         assert int(dut.scratch_wdata.value) == (sqrt_k & 0xFFFF), "Incorrect scratch data for glass sqrt k"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass sqrt k"
@@ -1597,7 +1597,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         dut.resp_valid.value = 0
         scratch[4] = sqrt_k & 0xFFFF
         dut.scratch.value = sum(value << (16 * i) for i, value in enumerate(scratch))
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Refraction eta times cosine.
         received_request = False
@@ -1624,14 +1624,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         eta_cosine = fixed16(float16(eta) * float16(cosine))
         dut.resp_result.value = eta_cosine
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass eta cosine"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass eta cosine"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass eta cosine"
         assert int(dut.done.value) == 0, "Incorrect done for glass eta cosine"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Refraction coefficient.
         received_request = False
@@ -1658,14 +1658,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         coefficient = fixed16(float16(eta_cosine) - float16(sqrt_k))
         dut.resp_result.value = coefficient
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass coefficient"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass coefficient"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass coefficient"
         assert int(dut.done.value) == 0, "Incorrect done for glass coefficient"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Refraction coefficient times normal.
         received_request = False
@@ -1692,14 +1692,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         scaled_normal = result_vec(tuple(float16(coefficient) * n for n in components(pack_vec3(*normal, DIR_FRAC))))
         dut.resp_result.value = scaled_normal
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass refraction normal scale"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass refraction normal scale"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass refraction normal scale"
         assert int(dut.done.value) == 0, "Incorrect done for glass refraction normal scale"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Refraction direction addition.
         received_request = False
@@ -1726,14 +1726,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         unnormalized = result_vec(tuple(a + b for a, b in zip(components(eta_direction), components(scaled_normal))))
         dut.resp_result.value = unnormalized
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass direction sum"
         assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass direction sum"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass direction sum"
         assert int(dut.done.value) == 0, "Incorrect done for glass direction sum"
         await tick(dut)
         dut.resp_valid.value = 0
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
         # Refraction normalize.
         received_request = False
@@ -1761,7 +1761,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         refracted = result_vec((a / length, b / length, c / length))
         dut.resp_result.value = refracted
         dut.resp_valid.value = 1
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
         assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass refracted direction"
         assert int(dut.d_we.value) == 1, "Incorrect direction write enable for glass refracted direction"
         assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass refracted direction"
@@ -1770,7 +1770,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
         dut.resp_valid.value = 0
         dut.ray_d.value = refracted
-        await Timer(1, unit="ns")
+        await Timer(1, units="ns")
 
     # Glass push-off scale.
     received_request = False
@@ -1799,14 +1799,14 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     offset = pack_vec3(*(sign * 0.03125 * n for n in normal), POS_FRAC)
     dut.resp_result.value = offset
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass push-off scale"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass push-off scale"
     assert int(dut.o_we.value) == 0, "Incorrect origin write enable for glass push-off scale"
     assert int(dut.done.value) == 0, "Incorrect done for glass push-off scale"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Glass push-off origin addition.
     received_request = False
@@ -1833,7 +1833,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     new_origin = pack_vec3(*(o + sign * 0.03125 * n for o, n in zip(origin, normal)), POS_FRAC)
     dut.resp_result.value = new_origin
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0, "Incorrect scratch write for glass new origin"
     assert int(dut.d_we.value) == 0, "Incorrect direction write enable for glass new origin"
     assert int(dut.o_we.value) == 1, "Incorrect origin write enable for glass new origin"
@@ -1842,7 +1842,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
     await tick(dut)
     dut.resp_valid.value = 0
     dut.ray_o.value = new_origin
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     assert int(dut.req_valid.value) == 0, "More requests after glass finished"
 
@@ -1917,12 +1917,12 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     ar = pack_vec3(a, 0, 0, DIR_FRAC)
     dut.resp_result.value = ar
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.d_we.value) == 0 and int(dut.o_we.value) == 0, "Unexpected camera register write after a * R"
     assert int(dut.scratch_we.value) == 0, "Camera unexpectedly wrote scratch"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # F + aR, temporarily stored in ray_d for the later sum.
     received_request = False
@@ -1949,14 +1949,14 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     far = pack_vec3(a, 0, -1, DIR_FRAC)
     dut.resp_result.value = far
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.d_we.value) == 1, "Camera did not store F + aR in ray_d"
     assert int(dut.d_wdata.value) == far, "Camera stored incorrect F + aR"
     assert int(dut.o_we.value) == 0 and int(dut.done.value) == 0, "Camera finished too early"
     await tick(dut)
     dut.resp_valid.value = 0
     dut.ray_d.value = far  # RTU applies the Ray Generator's direction write.
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # b * U.
     received_request = False
@@ -1985,11 +1985,11 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     bu = pack_vec3(0, b, 0, DIR_FRAC)
     dut.resp_result.value = bu
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.d_we.value) == 0 and int(dut.o_we.value) == 0, "Unexpected write after b * U"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # (F + aR) + bU: this checks that the parked ray_d is actually used.
     received_request = False
@@ -2015,11 +2015,11 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     total = pack_vec3(a, b, -1, DIR_FRAC)
     dut.resp_result.value = total
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.d_we.value) == 0 and int(dut.o_we.value) == 0, "Camera sum wrote registers prematurely"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     # Normalize direction and set camera origin O=(0,0,CAM_Z).
     received_request = False
@@ -2049,7 +2049,7 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     new_origin = pack_vec3(0, 0, camera_height, POS_FRAC)
     dut.resp_result.value = normalized
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.d_we.value) == 1, "Camera did not write normalized direction"
     assert int(dut.d_wdata.value) == normalized, "Camera wrote incorrect normalized direction"
     assert int(dut.o_we.value) == 1, "Camera did not write its origin"
@@ -2058,7 +2058,7 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     assert int(dut.done.value) == 1, "Camera did not pulse done on completion"
     await tick(dut)
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.req_valid.value) == 0, "Camera issued an extra request after completion"
     assert int(dut.done.value) == 0, "Camera done pulse did not clear"
     assert int(dut.o_we.value) == 0 and int(dut.d_we.value) == 0, "Camera wrote registers after completion"
@@ -2149,7 +2149,7 @@ async def test_reset_while_waiting_for_response(dut):
     # Even a late response from the canceled transaction must be ignored.
     dut.resp_result.value = pack_vec3(-1, 0, 0, DIR_FRAC)
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 0 and int(dut.done.value) == 0, "Late response changed an idle generator"
     await tick(dut)
     dut.resp_valid.value = 0
@@ -2189,12 +2189,12 @@ async def test_start_ignored_while_busy(dut):
     dot = pack_vec3(-1, 0, 0, DIR_FRAC)
     dut.resp_result.value = dot
     dut.resp_valid.value = 1
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
     assert int(dut.scratch_we.value) == 1, "Mirror did not save its dot product"
     await tick(dut)
     dut.scratch.value = dot & 0xFFFF
     dut.resp_valid.value = 0
-    await Timer(1, unit="ns")
+    await Timer(1, units="ns")
 
     assert int(dut.req_valid.value) == 1, "No request after mirror dot product"
     assert int(dut.req_op.value) == 0, "Busy start changed mirror into glass (expected M_ADD)"
