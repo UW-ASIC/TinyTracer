@@ -2,7 +2,7 @@ import cocotb
 import math
 from cocotb.clock import Clock
 from cocotb.triggers import Timer, RisingEdge
-from reference_models.raygen import DIR_FRAC, POS_FRAC, pack_vec3
+from reference_models.raygen import DIR_FRAC, POS_FRAC, encode_fixed, pack_vec3
 
 CLK_NS = 40
 MAX_CYCLES = 200
@@ -1870,7 +1870,7 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     dut.img_w.value = width
     dut.pix_x.value = pixel_x
     dut.pix_y.value = pixel_y
-    dut.cam_z.value = pack_vec3(0, 0, camera_height, POS_FRAC) & 0xFFFF
+    dut.cam_z.value = encode_fixed(camera_height, POS_FRAC)
 
     f = pack_vec3(0, 0, -1, DIR_FRAC)
     r = pack_vec3(1, 0, 0, DIR_FRAC)
@@ -2031,7 +2031,8 @@ async def run_camera_case(dut, width, pixel_x, pixel_y, camera_height=0, test_ha
     assert received_request, "Camera never requested normalization"
     assert int(dut.req_op.value) == 17, "Expected M_NORM for camera direction"
     assert int(dut.req_fmt.value) == 1, "Wrong camera normalization format"
-    assert int(dut.req_we.value) == 0xF1, "Wrong request write mask for M_NORM"
+    assert int(dut.req_we.value) == 0xF3, "Wrong request write mask for M_NORM"
+    assert (int(dut.req_v.value) & 0xFFFF) == (1 << DIR_FRAC), "M_NORM requires v1 = 1.0"
     assert int(dut.req_u.value) == total, "Wrong camera vector for normalization"
     assert int(dut.req_resize.value) == 1, "Camera must assert req_resize for M_NORM"
     assert int(dut.done.value) == 0, "Camera finished before normalization response"
