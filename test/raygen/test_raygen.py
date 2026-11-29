@@ -111,6 +111,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
 
     assert received_request, "Mirror mode never issued a request"
     assert int(dut.req_op.value) == 15, "Expected M_DOT"
+    assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_DOT"
     assert int(dut.done.value) == 0, "Ray gen finished before receiving an answer"
 
     expected_d = pack_vec3(*direction, DIR_FRAC)
@@ -152,6 +153,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
 
     assert received_request, "No request after dot product"
     assert int(dut.req_op.value) == 0, "Expected M_ADD"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_ADD"
     assert int(dut.done.value) == 0, "Finished before addition answer"
 
     expected_scalar = pack_vec3(dot_result, 0, 0, DIR_FRAC) & 0xFFFF
@@ -187,6 +189,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
 
     assert received_request, "No request after addition"
     assert int(dut.req_op.value) == 14, "Expected M_SCAL_VEC"
+    assert int(dut.req_we.value) == 0x9F, "Wrong request write mask for M_SCAL_VEC"
     assert int(dut.done.value) == 0, "Finished before multiplication answer"
 
     expected_scalar = pack_vec3(doubled_dot, 0, 0, DIR_FRAC) & 0xFFFF
@@ -224,6 +227,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
 
     assert received_request, "No request after multiplication"
     assert int(dut.req_op.value) == 13, "Expected M_VSUB"
+    assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_VSUB"
     assert int(dut.done.value) == 0, "Finished before subtraction answer"
 
     expected_u = pack_vec3(*direction, DIR_FRAC)
@@ -274,6 +278,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
 
     assert received_request, "No request for origin offset"
     assert int(dut.req_op.value) == 14, "Expected M_SCAL_VEC"
+    assert int(dut.req_we.value) == 0x9F, "Wrong request write mask for M_SCAL_VEC"
     assert int(dut.done.value) == 0, "Finished before origin-offset answer"
 
     expected_scalar = pack_vec3(0.03125, 0, 0, POS_FRAC) & 0xFFFF
@@ -323,6 +328,7 @@ async def run_mirror_case(dut, direction, normal, origin, test_handshake=False):
 
     assert received_request, "No request to add the origin offset"
     assert int(dut.req_op.value) == 12, "Expected M_VADD"
+    assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_VADD"
     assert int(dut.done.value) == 0, "Finished before final addition answer"
 
     expected_o = pack_vec3(*origin, POS_FRAC)
@@ -506,6 +512,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for phi = w * pi/2"
     assert int(dut.req_op.value) == 6, "Expected 6 for phi = w * pi/2"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for phi = w * pi/2"
     assert int(dut.done.value) == 0, "Finished before phi = w * pi/2 response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for phi = w * pi/2"
@@ -544,6 +551,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for z squared"
     assert int(dut.req_op.value) == 6, "Expected 6 for z squared"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for z squared"
     assert int(dut.done.value) == 0, "Finished before z squared response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for z squared"
@@ -584,6 +592,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for one minus z squared"
     assert int(dut.req_op.value) == 1, "Expected 1 for one minus z squared"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for one minus z squared"
     assert int(dut.done.value) == 0, "Finished before one minus z squared response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for one minus z squared"
@@ -618,6 +627,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for rho square root"
     assert int(dut.req_op.value) == 8, "Expected 8 for rho square root"
+    assert int(dut.req_we.value) == 0x91, "Wrong request write mask for M_SQRT"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for rho square root"
     assert int(dut.done.value) == 0, "Finished before rho square root response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for rho square root"
@@ -654,6 +664,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for rho times cos(phi)"
     assert int(dut.req_op.value) == 9, "Expected 9 for rho times cos(phi)"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_COS"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for rho times cos(phi)"
     assert int(dut.done.value) == 0, "Finished before rho times cos(phi) response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for rho times cos(phi)"
@@ -691,6 +702,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for phi minus pi/2"
     assert int(dut.req_op.value) == 1, "Expected 1 for phi minus pi/2"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for phi minus pi/2"
     assert int(dut.done.value) == 0, "Finished before phi minus pi/2 response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for phi minus pi/2"
@@ -725,6 +737,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for rho times sin(phi)"
     assert int(dut.req_op.value) == 9, "Expected 9 for rho times sin(phi)"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_COS"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for rho times sin(phi)"
     assert int(dut.done.value) == 0, "Finished before rho times sin(phi) response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for rho times sin(phi)"
@@ -759,6 +772,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for add normal and random vector"
     assert int(dut.req_op.value) == 12, "Expected 12 for add normal and random vector"
+    assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_VADD"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for add normal and random vector"
     assert int(dut.done.value) == 0, "Finished before add normal and random vector response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for add normal and random vector"
@@ -801,6 +815,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
             await tick(dut)
         assert received_request, "No request for normalize matte direction"
         assert int(dut.req_op.value) == 17, "Expected 17 for normalize matte direction"
+        assert int(dut.req_we.value) == 0xF3, "Wrong request write mask for M_NORM"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for normalize matte direction"
         assert int(dut.done.value) == 0, "Finished before normalize matte direction response"
         assert int(dut.req_resize.value) == 1, "Incorrect resize flag for normalize matte direction"
@@ -839,6 +854,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for push-off normal scale"
     assert int(dut.req_op.value) == 14, "Expected 14 for push-off normal scale"
+    assert int(dut.req_we.value) == 0x9F, "Wrong request write mask for M_SCAL_VEC"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for push-off normal scale"
     assert int(dut.done.value) == 0, "Finished before push-off normal scale response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for push-off normal scale"
@@ -873,6 +889,7 @@ async def run_matte_case(dut, normal, origin, zero_sum=False, test_handshake=Fal
         await tick(dut)
     assert received_request, "No request for push-off origin add"
     assert int(dut.req_op.value) == 12, "Expected 12 for push-off origin add"
+    assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_VADD"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for push-off origin add"
     assert int(dut.done.value) == 0, "Finished before push-off origin add response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for push-off origin add"
@@ -916,7 +933,7 @@ async def test_matte_ground_zero_vector(dut):
 
 
 # Glass - Secondary
-async def run_glass_case(dut, direction, normal, origin, flip=False, path="refract", test_handshake=False):
+async def run_glass_case(dut, direction, normal, origin, flip=False, path="refract", test_handshake=False, expect_zero_k=False, schlick_tie=False):
     await setup(dut)
     dut.ray_o.value = pack_vec3(*origin, POS_FRAC)
     dut.ray_d.value = pack_vec3(*direction, DIR_FRAC)
@@ -937,6 +954,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for direction dot normal"
     assert int(dut.req_op.value) == 15, "Expected 15 for direction dot normal"
+    assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_DOT"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for direction dot normal"
     assert int(dut.done.value) == 0, "Finished before direction dot normal response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for direction dot normal"
@@ -974,6 +992,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for cosine theta"
     assert int(dut.req_op.value) == 1, "Expected 1 for cosine theta"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for cosine theta"
     assert int(dut.done.value) == 0, "Finished before cosine theta response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for cosine theta"
@@ -1011,6 +1030,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for cosine squared"
     assert int(dut.req_op.value) == 6, "Expected 6 for cosine squared"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for cosine squared"
     assert int(dut.done.value) == 0, "Finished before cosine squared response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for cosine squared"
@@ -1045,6 +1065,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for one minus cosine squared"
     assert int(dut.req_op.value) == 1, "Expected 1 for one minus cosine squared"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for one minus cosine squared"
     assert int(dut.done.value) == 0, "Finished before one minus cosine squared response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for one minus cosine squared"
@@ -1079,6 +1100,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for eta times sin squared"
     assert int(dut.req_op.value) == 6, "Expected 6 for eta times sin squared"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for eta times sin squared"
     assert int(dut.done.value) == 0, "Finished before eta times sin squared response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for eta times sin squared"
@@ -1114,6 +1136,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for eta squared times sin squared"
     assert int(dut.req_op.value) == 6, "Expected 6 for eta squared times sin squared"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for eta squared times sin squared"
     assert int(dut.done.value) == 0, "Finished before eta squared times sin squared response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for eta squared times sin squared"
@@ -1148,6 +1171,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for k discriminant"
     assert int(dut.req_op.value) == 1, "Expected 1 for k discriminant"
+    assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for k discriminant"
     assert int(dut.done.value) == 0, "Finished before k discriminant response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for k discriminant"
@@ -1162,6 +1186,8 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await check_response_wait(dut)
 
     k = fixed16(1 - float16(eta_squared_sin))
+    if expect_zero_k:
+        assert k == 0, "Critical-angle case must supply exactly zero k"
     dut.resp_result.value = k
     dut.resp_valid.value = 1
     await Timer(1, units="ns")
@@ -1186,6 +1212,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for one minus cosine"
         assert int(dut.req_op.value) == 1, "Expected 1 for one minus cosine"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for one minus cosine"
         assert int(dut.done.value) == 0, "Finished before one minus cosine response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for one minus cosine"
@@ -1223,6 +1250,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for schlick x squared"
         assert int(dut.req_op.value) == 6, "Expected 6 for schlick x squared"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for schlick x squared"
         assert int(dut.done.value) == 0, "Finished before schlick x squared response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for schlick x squared"
@@ -1257,6 +1285,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for schlick x fourth"
         assert int(dut.req_op.value) == 6, "Expected 6 for schlick x fourth"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for schlick x fourth"
         assert int(dut.done.value) == 0, "Finished before schlick x fourth response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for schlick x fourth"
@@ -1291,6 +1320,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for schlick x fifth"
         assert int(dut.req_op.value) == 6, "Expected 6 for schlick x fifth"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for schlick x fifth"
         assert int(dut.done.value) == 0, "Finished before schlick x fifth response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for schlick x fifth"
@@ -1325,6 +1355,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for schlick scale"
         assert int(dut.req_op.value) == 6, "Expected 6 for schlick scale"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for schlick scale"
         assert int(dut.done.value) == 0, "Finished before schlick scale response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for schlick scale"
@@ -1359,6 +1390,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for schlick reflectance"
         assert int(dut.req_op.value) == 0, "Expected 0 for schlick reflectance"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_ADD"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for schlick reflectance"
         assert int(dut.done.value) == 0, "Finished before schlick reflectance response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for schlick reflectance"
@@ -1393,6 +1425,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for schlick compare"
         assert int(dut.req_op.value) == 1, "Expected 1 for schlick compare"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for schlick compare"
         assert int(dut.done.value) == 0, "Finished before schlick compare response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for schlick compare"
@@ -1410,6 +1443,8 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         # Force the Schlick comparison response to exercise reflection and refraction branches.
         # This checks branch control, not the arithmetic result of random minus reflectance.
         compare_result = fixed16(-0.1 if path == "reflect" else 0.1)
+        if schlick_tie:
+            compare_result = 0
         dut.resp_result.value = compare_result
         dut.resp_valid.value = 1
         await Timer(1, units="ns")
@@ -1431,6 +1466,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for reflection dot doubled"
         assert int(dut.req_op.value) == 0, "Expected 0 for reflection dot doubled"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_ADD"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for reflection dot doubled"
         assert int(dut.done.value) == 0, "Finished before reflection dot doubled response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for reflection dot doubled"
@@ -1465,6 +1501,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for reflection scale normal"
         assert int(dut.req_op.value) == 14, "Expected 14 for reflection scale normal"
+        assert int(dut.req_we.value) == 0x9F, "Wrong request write mask for M_SCAL_VEC"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for reflection scale normal"
         assert int(dut.done.value) == 0, "Finished before reflection scale normal response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for reflection scale normal"
@@ -1499,6 +1536,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for reflection subtraction"
         assert int(dut.req_op.value) == 13, "Expected 13 for reflection subtraction"
+        assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_VSUB"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for reflection subtraction"
         assert int(dut.done.value) == 0, "Finished before reflection subtraction response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for reflection subtraction"
@@ -1536,6 +1574,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for refraction eta times direction"
         assert int(dut.req_op.value) == 14, "Expected 14 for refraction eta times direction"
+        assert int(dut.req_we.value) == 0x9F, "Wrong request write mask for M_SCAL_VEC"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for refraction eta times direction"
         assert int(dut.done.value) == 0, "Finished before refraction eta times direction response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for refraction eta times direction"
@@ -1572,6 +1611,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for refraction square root k"
         assert int(dut.req_op.value) == 8, "Expected 8 for refraction square root k"
+        assert int(dut.req_we.value) == 0x91, "Wrong request write mask for M_SQRT"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for refraction square root k"
         assert int(dut.done.value) == 0, "Finished before refraction square root k response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for refraction square root k"
@@ -1608,6 +1648,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for refraction eta times cosine"
         assert int(dut.req_op.value) == 6, "Expected 6 for refraction eta times cosine"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_MUL"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for refraction eta times cosine"
         assert int(dut.done.value) == 0, "Finished before refraction eta times cosine response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for refraction eta times cosine"
@@ -1642,6 +1683,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for refraction coefficient"
         assert int(dut.req_op.value) == 1, "Expected 1 for refraction coefficient"
+        assert int(dut.req_we.value) == 0x93, "Wrong request write mask for M_SUB"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for refraction coefficient"
         assert int(dut.done.value) == 0, "Finished before refraction coefficient response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for refraction coefficient"
@@ -1676,6 +1718,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for refraction coefficient times normal"
         assert int(dut.req_op.value) == 14, "Expected 14 for refraction coefficient times normal"
+        assert int(dut.req_we.value) == 0x9F, "Wrong request write mask for M_SCAL_VEC"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for refraction coefficient times normal"
         assert int(dut.done.value) == 0, "Finished before refraction coefficient times normal response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for refraction coefficient times normal"
@@ -1710,6 +1753,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for refraction direction addition"
         assert int(dut.req_op.value) == 12, "Expected 12 for refraction direction addition"
+        assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_VADD"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for refraction direction addition"
         assert int(dut.done.value) == 0, "Finished before refraction direction addition response"
         assert int(dut.req_resize.value) == 0, "Incorrect resize flag for refraction direction addition"
@@ -1744,6 +1788,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
             await tick(dut)
         assert received_request, "No request for refraction normalize"
         assert int(dut.req_op.value) == 17, "Expected 17 for refraction normalize"
+        assert int(dut.req_we.value) == 0xF3, "Wrong request write mask for M_NORM"
         assert int(dut.req_fmt.value) == 1, "Expected DIR format for refraction normalize"
         assert int(dut.done.value) == 0, "Finished before refraction normalize response"
         assert int(dut.req_resize.value) == 1, "Incorrect resize flag for refraction normalize"
@@ -1781,6 +1826,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for glass push-off scale"
     assert int(dut.req_op.value) == 14, "Expected 14 for glass push-off scale"
+    assert int(dut.req_we.value) == 0x9F, "Wrong request write mask for M_SCAL_VEC"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for glass push-off scale"
     assert int(dut.done.value) == 0, "Finished before glass push-off scale response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for glass push-off scale"
@@ -1817,6 +1863,7 @@ async def run_glass_case(dut, direction, normal, origin, flip=False, path="refra
         await tick(dut)
     assert received_request, "No request for glass push-off origin addition"
     assert int(dut.req_op.value) == 12, "Expected 12 for glass push-off origin addition"
+    assert int(dut.req_we.value) == 0xFF, "Wrong request write mask for M_VADD"
     assert int(dut.req_fmt.value) == 1, "Expected DIR format for glass push-off origin addition"
     assert int(dut.done.value) == 0, "Finished before glass push-off origin addition response"
     assert int(dut.req_resize.value) == 0, "Incorrect resize flag for glass push-off origin addition"
@@ -2171,17 +2218,6 @@ async def test_start_ignored_while_busy(dut):
 
     assert int(dut.req_valid.value) == 1, "Mirror did not issue M_DOT"
     assert int(dut.req_op.value) == 15, "Wrong first mirror macro-op"
-    first_request = (int(dut.req_op.value), int(dut.req_u.value), int(dut.req_v.value))
-
-    # A second start while busy should not restart the mirror operation.
-    dut.start.value = 1
-    for _ in range(3):
-        await tick(dut)
-        assert int(dut.req_valid.value) == 1, "Request disappeared after busy start"
-        assert (int(dut.req_op.value), int(dut.req_u.value), int(dut.req_v.value)) == first_request, "Busy start changed the current request"
-        assert int(dut.done.value) == 0, "Busy start finished the current operation"
-    dut.start.value = 0
-
     dut.req_ready.value = 1
     await tick(dut)
     dut.req_ready.value = 0
@@ -2197,8 +2233,18 @@ async def test_start_ignored_while_busy(dut):
     await Timer(1, units="ns")
 
     assert int(dut.req_valid.value) == 1, "No request after mirror dot product"
-    assert int(dut.req_op.value) == 0, "Busy start changed mirror into glass (expected M_ADD)"
+    assert int(dut.req_op.value) == 0, "Expected M_ADD after mirror dot product"
     assert (int(dut.req_u.value) & 0xFFFF) == (dot & 0xFFFF), "Mirror lost its dot product"
+
+    # A second start while busy should not restart the mirror operation.
+    dut.start.value = 1
+    await tick(dut)
+    dut.start.value = 0
+    assert int(dut.req_valid.value) == 1, "Busy start dropped M_ADD"
+    assert int(dut.req_op.value) == 0, "Busy start restarted mirror during M_ADD"
+    assert (int(dut.req_u.value) & 0xFFFF) == (dot & 0xFFFF), "Busy start changed first M_ADD operand"
+    assert (int(dut.req_v.value) & 0xFFFF) == (dot & 0xFFFF), "Busy start changed second M_ADD operand"
+    await check_request_stall(dut)
 
 
 # Additional secondary-ray inputs. These reuse the existing explicit checks.
@@ -2238,3 +2284,13 @@ async def test_mirror_then_camera_without_reset(dut):
     assert int(dut.req_op.value) == 14, "Expected camera M_SCAL_VEC after mirror completed"
     assert int(dut.req_v.value) == pack_vec3(1, 0, 0, DIR_FRAC), "Second transaction did not start with camera R"
     assert int(dut.done.value) == 0, "Spurious done pulse at second transaction start"
+
+@cocotb.test()
+async def test_glass_exit_zero_k(dut):
+    await run_glass_case(dut, direction=(2/3, 0, -math.sqrt(5)/3), normal=(0, 0, 1),
+                         origin=(0, 0, 0), flip=True, path="refract", expect_zero_k=True)
+
+@cocotb.test()
+async def test_glass_schlick_tie_refracts(dut):
+    await run_glass_case(dut, direction=(0.6, 0, -0.8), normal=(0, 0, 1),
+                         origin=(0, 0, 0), path="refract", schlick_tie=True)
