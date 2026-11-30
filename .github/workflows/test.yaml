@@ -73,7 +73,7 @@ jobs:
           root = ET.parse('results.xml').getroot()
           tests = list(root.iter('testcase'))
           assert len(tests) == 3, f'Expected 3 tests, found {len(tests)}'
-          assert not any(root.iter('failure')), 'A test failed'
-          assert not any(root.iter('error')), 'A test had an error'
-          assert not any(root.iter('skipped')), 'A test was skipped'
+          assert not list(root.iter('failure')), 'A test failed'
+          assert not list(root.iter('error')), 'A test had an error'
+          assert not list(root.iter('skipped')), 'A test was skipped'
           PY
