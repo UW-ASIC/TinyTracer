@@ -42,12 +42,12 @@ generate
 endgenerate
 
 always_comb begin 
-    int i;
+    int j;
     product_mag = 32'b0;
 
     // Shift each partial product to the correct position and then sum them all to get final 32 bit result
-    for (i = 0; i < 16; i++) begin
-        product_mag = product_mag + ({16'b0, partial_product[i]} << i); // extend partial product to be 32 bits
+    for (j = 0; j < 16; j++) begin
+        product_mag = product_mag + ({16'b0, partial_product[j]} << j); // extend partial product to be 32 bits
     end
 
     // Shift based on fmt
