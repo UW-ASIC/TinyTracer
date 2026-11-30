@@ -21,7 +21,7 @@ The decoder suite runs through `test_decode.py`, which imports the four test mod
 - `test_reset_during_dispatch_with_inflight_ops`: Issues vector work, resets with one operation inflight, and verifies that all active control state is cleared.
 - `test_reset_while_stalled_at_barrier`: Reaches a DOT barrier with outstanding work, resets there, and verifies that the abandoned operation does not restart.
 - `test_reset_during_writeback`: Resets while a macro response is pending and verifies that the response is discarded.
-- `test_scalar_macro_waits_for_micro_ready`: **THIS CURRENTLY FAILS**, demonstrating that the RTL accepts a scalar macro while its direct micro request is backpressured, potentially losing the request.
+- `test_scalar_macro_waits_for_micro_ready`: Verifies that a scalar macro is not accepted while its direct micro request is backpressured, and that macro acceptance and micro issue occur together once the FU is ready.
 - `test_consecutive_vector_then_scalar`: Completes VADD followed by scalar SUB and verifies that vector state does not interfere with scalar completion.
 - `test_consecutive_scalar_then_vector`: Completes scalar MUL followed by VSUB and verifies that scalar state does not interfere with vector dispatch or completion.
 - `test_decode_to_dispatch`: Verifies that accepting a valid macro operation moves the FSM from DECODE to DISPATCH.

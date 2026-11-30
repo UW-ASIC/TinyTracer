@@ -17,7 +17,7 @@ async def test_rom_functionality(dut):
     decode.curr_addr.value = 0
     await Timer(1, units="ns")
 
-    assert decode.micro_op_word == 0x0030 and decode.barrier == 0
+    assert int(dut.rom_word.value) == 0x0030 and decode.barrier == 0
 
 
 # 3. Instruction Decode and ROM Tests
@@ -212,7 +212,7 @@ async def test_rom_contents(dut):
     for addr, micro_op, barrier in expected:
         await set_rom_addr(decode, addr)
 
-        assert int(decode.micro_op_word.value) == micro_op
+        assert int(dut.rom_word.value) == micro_op
         assert int(decode.barrier.value) == barrier
 
 
@@ -227,6 +227,6 @@ async def test_rom_default_entry(dut):
     # read only
     await set_rom_addr(decode, 63)
 
-    assert int(decode.micro_op_word.value) == 0
+    assert int(dut.rom_word.value) == 0
     assert int(decode.barrier.value) == 0
 

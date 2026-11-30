@@ -254,7 +254,6 @@ async def test_reset_during_writeback(dut):
         assert int(dut.micro_req_valid.value) == 0
 
 
-# CURRENTLY FAILS: RTL accepts a scalar macro even when its micro request cannot issue.
 @cocotb.test()
 async def test_scalar_macro_waits_for_micro_ready(dut):
     """tests that a scalar macro waits until its direct micro request can issue"""

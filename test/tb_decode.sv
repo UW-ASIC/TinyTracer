@@ -76,6 +76,9 @@ module tb_decode;
         rf_result = '0;
     end
 
+    // Stable packed view for cocotb across Verilator versions.
+    wire [12:0] rom_word = dut.micro_op_word;
+
     decode dut (
         .clk       (clk),
         .rst_n     (rst_n),

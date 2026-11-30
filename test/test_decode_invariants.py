@@ -15,7 +15,7 @@ async def reset_dut(dut):
     # no handshakes while leaving reset
     dut.macro_req_valid.value = 0
     dut.macro_resp_ready.value = 0
-    dut.micro_req_ready.value = 0
+    dut.micro_req_ready.value = 1  # docs: the idle FU can accept a request
     dut.micro_resp_done.value = 0
 
     dut.macro_opcode.value = 0

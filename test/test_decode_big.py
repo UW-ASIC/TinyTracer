@@ -126,7 +126,7 @@ async def run_big_test(dut, scenario):
         # Insert the workload's fixed idle gaps between macro transactions.
         dut.macro_req_valid.value = 0
         dut.macro_resp_ready.value = 0
-        dut.micro_req_ready.value = 0
+        dut.micro_req_ready.value = 1  # idle FU contract
         dut.micro_resp_done.value = 0
 
         for _ in range(_pattern(scenario.idle_gaps, transaction)):
