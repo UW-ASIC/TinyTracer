@@ -49,3 +49,31 @@ jobs:
           path: |
             test/tb.vcd
             test/results.xml
+
+  multiplier_tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test tools
+        run: |
+          pip install -r test/requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y verilator
+      - name: Run multiplier tests
+        working-directory: test/multiplier
+        run: |
+          make
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('results.xml').getroot()
+          tests = list(root.iter('testcase'))
+          assert len(tests) == 3, f'Expected 3 tests, found {len(tests)}'
+          assert not any(root.iter('failure')), 'A test failed'
+          assert not any(root.iter('error')), 'A test had an error'
+          assert not any(root.iter('skipped')), 'A test was skipped'
+          PY
