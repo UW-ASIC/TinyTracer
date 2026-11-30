@@ -31,7 +31,7 @@ jobs:
         run: |
           cd test
           make clean
-          make
+          make PYTHON3="$(command -v python)"
           # make will return success even if the test fails, so check for failure in the results.xml
           ! grep failure results.xml
 
@@ -67,7 +67,7 @@ jobs:
       - name: Run multiplier tests
         working-directory: test/multiplier
         run: |
-          make
+          make PYTHON3="$(command -v python)"
           python - <<'PY'
           import xml.etree.ElementTree as ET
           root = ET.parse('results.xml').getroot()
