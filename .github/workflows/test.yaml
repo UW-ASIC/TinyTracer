@@ -52,8 +52,8 @@ jobs:
       - name: Test Summary
         uses: test-summary/action@v2.6
         with:
-          paths: "test/raygen/results.xml"
           paths: |
+            test/raygen/results.xml
             test/results.xml
             test/sram_control/results.xml
         if: always()
