@@ -54,7 +54,6 @@ jobs:
         with:
           paths: |
             test/raygen/results.xml
-            test/results.xml
             test/sram_control/results.xml
         if: always()
 
