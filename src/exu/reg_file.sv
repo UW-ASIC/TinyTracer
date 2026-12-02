@@ -24,42 +24,38 @@ module reg_file (
     output logic [tinytracer_pkg::WLEN-1:0] rdata2
 );
 
-logic [tinytracer_pkg::WLEN-1:0] register [0:5]; // R0, R1, ... , R5
+logic [(tinytracer_pkg::WLEN-1) : 0] regs [7 : 0]; 
 
-// WRITE PORT 
-
-always @(posedge clk or negedge rst_n) begin 
+always_ff @(posedge clk) begin 
     if (!rst_n) begin 
-        for (int i = 0; i <= 5; i++) begin // reset all registers to 0 if !rst_n
-            register [i] <= 1'b0;
+        // Reset all registers to 0
+        for (integer i = 0; i < 8; i++) begin
+            regs[i] <= '0; 
         end
-    end
-    else begin
-        if (load) begin
-            register[0] <= load_u.x; // load in the register values
-            register[1] <= load_u.y;
-            register[2] <= load_u.z;
+    end else begin 
+        if (load) begin 
+            // R0-R2 <- load_u.{x,y,z}
+            regs[0] <= load_u.x; 
+            regs[1] <= load_u.y;
+            regs[2] <= load_u.z; 
 
-            register[3] <= load_v.x;
-            register[4] <= load_v.y;
-            register[5] <= load_v.z;
-        end
+            // R3-R5 <- load_v.{x,y,z}
+            regs[3] <= load_v.x; 
+            regs[4] <= load_v.y;
+            regs[5] <= load_v.z; 
+        end else if (wen) begin 
+            regs[waddr] <= wdata; 
+        end 
+    end 
+end 
 
-        if (wen) begin // write enable
-            register[waddr] <= wdata;
-        end
-    end
-end
-
-
-// READ PORT 
-
-assign rdata1 = register[raddr1];
-assign rdata2 = register[raddr2];
-
-assign result.x = register[0]; // reg file R0-R2 sent to RTU as macro op result - is this correct mapping?
-assign result.y = register[1];
-assign result.z = register[2];
-
+always_comb begin 
+    // Outputs 
+    rdata1 = regs[raddr1]; 
+    rdata2 = regs[raddr2]; 
+    result.x = regs[0]; 
+    result.y = regs[1]; 
+    result.z = regs[2]; 
+end 
 
 endmodule

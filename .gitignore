@@ -17,3 +17,7 @@ sim/tinytracer_sim
 sim/*.bmp
 .venv-msys/
 .venv-wsl/
+.venv/
+test/*/sim_build/
+test/*/results.xml
+test/*/__pycache__/
