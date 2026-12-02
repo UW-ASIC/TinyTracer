@@ -135,4 +135,14 @@ module rtu (
       .macro       (sh_macro)
   );
 
+  // SYNTHESIS PLACEHOLDER, remove when the RTU controller is merged in: it
+  // drives these itself. Until then nothing in the RTU drives its SRAM read
+  // request, and synthesis treats an undriven signal as a don't-care, which
+  // makes the SRAM controller's inputs constant and removes the SRAM
+  // controller, the I/O parser, and the UART receiver. Holding the request
+  // idle keeps that logic in the netlist.
+  assign sram.req_valid  = 1'b0;
+  assign sram.req_raddr  = '0;
+  assign sram.resp_ready = 1'b0;
+
 endmodule
