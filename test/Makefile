@@ -13,6 +13,7 @@ PROJECT_SOURCES += accumulator.sv
 PROJECT_SOURCES += sram_control.sv
 PROJECT_SOURCES += scene_sram.sv
 PROJECT_SOURCES += exu/exu.sv
+PROJECT_SOURCES += exu/rom.sv
 PROJECT_SOURCES += exu/decode.sv
 PROJECT_SOURCES += exu/reg_file.sv
 PROJECT_SOURCES += exu/functional_units/alu.sv
@@ -68,12 +69,24 @@ endif
 # Allow sharing configuration between design and testbench via `include`:
 COMPILE_ARGS 		+= -I$(SRC_DIR)
 
-# Include the testbench sources:
+DECODER_TEST ?= no
+
+ifeq ($(DECODER_TEST),yes)
+
+# Decoder unit tests
+VERILOG_SOURCES += $(PWD)/tb_decode.sv
+TOPLEVEL = tb_decode
+MODULE = test_decode
+SIM_BUILD = sim_build/decode
+
+else
+
+# Full TinyTracer integration tests
 VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
-
-# MODULE is the basename of the Python test file
 MODULE = test
+
+endif
 
 ifeq ($(MAKECMDGOALS),clean)
 # `make clean` must not need a simulator: the gate-level CI job runs it without
