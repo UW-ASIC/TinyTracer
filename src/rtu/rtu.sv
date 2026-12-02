@@ -29,7 +29,6 @@ module rtu (
   tinytracer_pkg::hit_kind_t iu_hit_kind;
   tinytracer_pkg::mat_type_t iu_material;
   logic                      sh_start;
-  logic [1:0]                sh_mode;
   logic                      sh_done;
 
   // Block that owns the request path and the SRAM read port
@@ -63,10 +62,13 @@ module rtu (
   // Sub-block <-> request path
   rtu_req_if rg_req ();
   rtu_req_if iu_req ();
-  rtu_req_if sh_req ();
 
   // Intersection Unit SRAM reads, connected to sram while it is active
   sram_rd_if iu_sram ();
+
+  // Shader Core SRAM reads and macro-ops, not connected to sram and macro yet
+  sram_rd_if sh_sram ();
+  macro_if   sh_macro ();
 
   ray_generator u_ray_generator (
       .clk           (clk),
@@ -107,15 +109,40 @@ module rtu (
       .sram     (iu_sram)
   );
 
-  // The Shader Core sends samples straight out of the RTU's sample port
+  // Placeholder connections until the RTU controller is merged in: only the
+  // clock, reset, start, and done are connected. The other inputs are open,
+  // the outputs are unused, and sh_sram and sh_macro go nowhere.
   shader_core u_shader_core (
-      .clk    (clk),
-      .rst_n  (rst_n),
-      .start  (sh_start),
-      .mode   (sh_mode),
-      .done   (sh_done),
-      .req    (sh_req),
-      .sample (sample)
+      .clk         (clk),
+      .rst_n       (rst_n),
+      .new_sample  (),
+      .start       (sh_start),
+      .hit         (),
+      .hit_ground  (),
+      .hit_addr    (),
+      .last_bounce (),
+      .done        (sh_done),
+      .path_end    (),
+      .material    (),
+      .sample      (),
+      .checker_sel (),
+      .dir_z       (),
+      .sky_horizon (),
+      .sky_top     (),
+      .ground_a    (),
+      .ground_b    (),
+      .sram        (sh_sram),
+      .macro       (sh_macro)
   );
+
+  // SYNTHESIS PLACEHOLDER, remove when the RTU controller is merged in: it
+  // drives these itself. Until then nothing in the RTU drives its SRAM read
+  // request, and synthesis treats an undriven signal as a don't-care, which
+  // makes the SRAM controller's inputs constant and removes the SRAM
+  // controller, the I/O parser, and the UART receiver. Holding the request
+  // idle keeps that logic in the netlist.
+  assign sram.req_valid  = 1'b0;
+  assign sram.req_raddr  = '0;
+  assign sram.resp_ready = 1'b0;
 
 endmodule
