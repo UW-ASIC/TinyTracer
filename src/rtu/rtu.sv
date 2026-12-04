@@ -80,6 +80,10 @@ module rtu (
   logic [4:0]                bv_num;
   logic [1:0] rg_mode_curr, rg_mode_prev;
 
+  // Shader Core SRAM reads and macro-ops, not connected to sram and macro yet
+  sram_rd_if sh_sram ();
+  macro_if   sh_macro ();
+
   ray_generator u_ray_generator (
       .clk           (clk),
       .rst_n         (rst_n),
@@ -139,7 +143,9 @@ module rtu (
     .dbg_obj_cnt  ()
   );
 
-  // The Shader Core sends samples straight out of the RTU's sample port
+  // Placeholder connections until the RTU controller is merged in: only the
+  // clock, reset, start, and done are connected. The other inputs are open,
+  // the outputs are unused, and sh_sram and sh_macro go nowhere.
   shader_core u_shader_core (
     .clk         (clk),
     .rst_n       (rst_n),
