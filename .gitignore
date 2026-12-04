@@ -1,5 +1,6 @@
 .DS_Store
 .idea
+.venv/
 *.vcd
 runs
 tt_submission
@@ -8,9 +9,15 @@ src/config_merged.json
 test/sim_build
 test/__pycache__/
 test/results.xml
+test/results_decode.xml
 test/gate_level_netlist.v
 site/
 tt/
 sim/tinytracer_sim
 sim/*.bmp
+.venv-msys/
+.venv-wsl/
 .venv/
+test/*/sim_build/
+test/*/results.xml
+test/*/__pycache__/

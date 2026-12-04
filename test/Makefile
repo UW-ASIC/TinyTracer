@@ -13,15 +13,21 @@ PROJECT_SOURCES += accumulator.sv
 PROJECT_SOURCES += sram_control.sv
 PROJECT_SOURCES += scene_sram.sv
 PROJECT_SOURCES += exu/exu.sv
+PROJECT_SOURCES += exu/rom.sv
 PROJECT_SOURCES += exu/decode.sv
 PROJECT_SOURCES += exu/reg_file.sv
 PROJECT_SOURCES += exu/functional_units/alu.sv
 PROJECT_SOURCES += exu/functional_units/cordic.sv
 PROJECT_SOURCES += exu/functional_units/fu_control.sv
+PROJECT_SOURCES += exu/functional_units/booth_row.sv
+PROJECT_SOURCES += exu/functional_units/csa.sv
+PROJECT_SOURCES += exu/functional_units/booth_mul16.sv
+PROJECT_SOURCES += exu/functional_units/mul_shift_round_clamp.sv
 PROJECT_SOURCES += exu/functional_units/multiplier.sv
 PROJECT_SOURCES += io/io.sv
 PROJECT_SOURCES += io/uart.sv
 PROJECT_SOURCES += io/clkdiv.sv
+PROJECT_SOURCES += io/pixel_tx.sv
 PROJECT_SOURCES += rtu/intersection_unit.sv
 PROJECT_SOURCES += rtu/ray_gen/ray_generator.sv
 PROJECT_SOURCES += rtu/ray_gen/rng.sv
@@ -44,6 +50,8 @@ COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DFUNCTIONAL
 COMPILE_ARGS    += -DSIM
 VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_io/verilog/sg13cmos5l_io.v
+# The cell models are built from the primitives (flip-flops, latches, muxes) in the udp file
+VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_udp.v
 VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/verilog/sg13cmos5l_stdcell.v
 # The scene SRAM macro: FUNCTIONAL selects its behavioural model
 VERILOG_SOURCES += $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/verilog/RM_IHPSG13_1P_512x16_c2_bm_bist.v
@@ -63,12 +71,24 @@ endif
 # Allow sharing configuration between design and testbench via `include`:
 COMPILE_ARGS 		+= -I$(SRC_DIR)
 
-# Include the testbench sources:
+DECODER_TEST ?= no
+
+ifeq ($(DECODER_TEST),yes)
+
+# Decoder unit tests
+VERILOG_SOURCES += $(PWD)/tb_decode.sv
+TOPLEVEL = tb_decode
+MODULE = test_decode
+SIM_BUILD = sim_build/decode
+
+else
+
+# Full TinyTracer integration tests
 VERILOG_SOURCES += $(PWD)/tb.v
 TOPLEVEL = tb
-
-# MODULE is the basename of the Python test file
 MODULE = test
+
+endif
 
 ifeq ($(MAKECMDGOALS),clean)
 # `make clean` must not need a simulator: the gate-level CI job runs it without
