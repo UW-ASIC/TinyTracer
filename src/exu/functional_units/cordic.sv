@@ -125,8 +125,6 @@ always @(*) begin
                 else
                     next_state = LOOP;
             end else if (opcode == 2'b00) begin
-                // div stops after the 2^-14 step: a 2^-15 step cannot change z, and it would
-                // move the remainder that REVERT's floor correction checks
                 if (j == ITER - 2)
                     next_state = REVERT;
                 else
@@ -181,9 +179,6 @@ always @(*) begin
         if (ym[i+4])
             l = i;
     end
-    // div: both operands move left by div_amt, so the divisor's leading one lands at bit 17
-    // (bit 18 if it is already there). The quotient does not change. A numerator that would
-    // then pass bit 18 means |quotient| >= 2: it is replaced by the largest value and the loop saturates.
     div_amt = (k == 4'd14) ? 4'd0 : 4'd13 - k;
     div_sat = (l > k + 4'd1);
 
@@ -196,7 +191,7 @@ always @(*) begin
     sh_left = 1'b0;
     if (current_state == NORMALIZE) begin
         if (opcode == 2'b00) begin
-            sh_in = x[19] ? negative_y : y;  // numerator, sign moved over from the divisor
+            sh_in = x[19] ? negative_y : y;  
             sh_amt = {1'b0, div_amt};
             sh_left = 1'b1;
         end else begin
@@ -204,7 +199,6 @@ always @(*) begin
             sh_left = ~tooBig;
         end
     end else if (current_state == LOOP) begin
-        // div keeps the divisor unshifted: (divisor << shift_q) >> iteration in one pass
         if (opcode == 2'b00) begin
             sh_left = (iteration <= shift_q);
             sh_amt = sh_left ? shift_q - iteration : iteration - shift_q;
@@ -286,7 +280,7 @@ always @(*) begin
         REVERT:
         begin
             if (opcode ==  2'b00) begin
-                z_next = z_sum;  // remainder < 0: the loop overshot, take 1 LSB off (floor)
+                z_next = z_sum;  
             end else if (opcode == 2'b10) begin
                 x_next = angle_shift_q ? negative_x : x;
             end else if (opcode == 2'b01) begin
