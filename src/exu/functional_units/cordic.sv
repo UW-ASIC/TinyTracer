@@ -39,9 +39,9 @@ reg [15:0] one_shifted;
 reg [15:0] z_sum;
 reg repeated;
 wire start;
-reg [3:0] k, l, shift_diff, shift_base;
+reg [3:0] k, l, shift_base, div_amt;
 reg [4:0] shift_next, shift_q;
-reg div_shift;
+reg div_sat;
 reg [3:0] sqrt_amt;
 reg shift_right_next, shift_right_q;
 reg tooBig;
@@ -124,6 +124,13 @@ always @(*) begin
                     next_state = REVERT;
                 else
                     next_state = LOOP;
+            end else if (opcode == 2'b00) begin
+                // div stops after the 2^-14 step: a 2^-15 step cannot change z, and it would
+                // move the remainder that REVERT's floor correction checks
+                if (j == ITER - 2)
+                    next_state = REVERT;
+                else
+                    next_state = LOOP;
             end else begin
                 if (j == ITER - 1)
                     next_state = REVERT;
@@ -174,11 +181,14 @@ always @(*) begin
         if (ym[i+4])
             l = i;
     end
-    shift_diff = l - k;
+    // div: both operands move left by div_amt, so the divisor's leading one lands at bit 17
+    // (bit 18 if it is already there). The quotient does not change. A numerator that would
+    // then pass bit 18 means |quotient| >= 2: it is replaced by the largest value and the loop saturates.
+    div_amt = (k == 4'd14) ? 4'd0 : 4'd13 - k;
+    div_sat = (l > k + 4'd1);
 
     shift_base = {3'b110, format ~^ k[0]};
     tooBig = (k > shift_base);
-    div_shift = (l >= k);
     sqrt_amt = tooBig ? k - shift_base : shift_base - k;
 
     sh_in = x;
@@ -186,24 +196,22 @@ always @(*) begin
     sh_left = 1'b0;
     if (current_state == NORMALIZE) begin
         if (opcode == 2'b00) begin
-            sh_in = xp;
-            sh_amt = 5'd0;
+            sh_in = x[19] ? negative_y : y;  // numerator, sign moved over from the divisor
+            sh_amt = {1'b0, div_amt};
             sh_left = 1'b1;
-            if (div_shift)
-                sh_amt = {1'b0, (l == 4'd14) ? shift_diff : shift_diff + 1'b1};
         end else begin
             sh_amt = {1'b0, sqrt_amt};
             sh_left = ~tooBig;
         end
-    end else if (current_state == REVERT) begin
+    end else if (current_state == LOOP) begin
+        // div keeps the divisor unshifted: (divisor << shift_q) >> iteration in one pass
         if (opcode == 2'b00) begin
-            sh_in = {z_sum, 4'b0};
-            sh_amt = {1'b0, shift_q[3:0]};
-            sh_left = 1'b1;
-        end else begin
-            sh_amt = {1'b0, shift_q[4:1]};
-            sh_left = shift_right_q;
+            sh_left = (iteration <= shift_q);
+            sh_amt = sh_left ? shift_q - iteration : iteration - shift_q;
         end
+    end else if (current_state == REVERT) begin
+        sh_amt = {1'b0, shift_q[4:1]};
+        sh_left = shift_right_q;
     end
     for (int i = 0; i < 20; i++)
         sh_pre[i] = sh_left ? sh_in[19-i] : sh_in[i];
@@ -246,17 +254,9 @@ always @(*) begin
             shift_next = 5'b0;
             shift_right_next = 1'b0;
             if (opcode == 2'b00) begin
-                x_next = sh_out;
-                if (x[19]) begin
-                    y_next = negative_y;
-                end
-                if (div_shift) begin
-                    shift_next = shift_diff + 1'b1;
-                    if (l == 4'd14) begin
-                        normalized = y_next >>> 1;
-                        y_next = normalized;
-                    end
-                end
+                x_next = xp;
+                y_next = div_sat ? (sh_in[19] ? 20'h80000 : 20'h7FFFF) : sh_out;
+                shift_next = {1'b0, div_amt};
             end else if (opcode == 2'b10) begin
                 angle_shift = (z > 16'sh6F92 || z < 16'sh906E);
                 if (angle_shift)
@@ -286,10 +286,7 @@ always @(*) begin
         REVERT:
         begin
             if (opcode ==  2'b00) begin
-                if (|((z_sum ^ {16{z_sum[15]}}) & (16'hFFFF << (4'd15 - shift_q[3:0]))))
-                    z_next = z_sum[15] ? 16'h8000 : 16'h7FFF;
-                else
-                    z_next = sh_out[19:4];
+                z_next = z_sum;  // remainder < 0: the loop overshot, take 1 LSB off (floor)
             end else if (opcode == 2'b10) begin
                 x_next = angle_shift_q ? negative_x : x;
             end else if (opcode == 2'b01) begin
