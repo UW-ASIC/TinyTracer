@@ -217,7 +217,7 @@ always @(*) begin
 
     case(current_state)
         IDLE: begin
-            fu.req_ready = rst_n;
+            fu.req_ready = 1'b1;
             if (start) begin
                 if (fu.req_opcode[1:0] == 2'b00) begin
                     x_next = {fu.req_op2, 4'b0};
