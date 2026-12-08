@@ -19,7 +19,6 @@ localparam [79:0] ATAN_LUT = {
 localparam [19:0] SQRT_C = 20'h10000;  // 0.25
 
 parameter   IDLE = 3'b000,
-            INIT = 3'b001,
             NORMALIZE = 3'b011,
             LOOP = 3'b010,
             REVERT = 3'b110,
@@ -58,7 +57,7 @@ reg angle_shift_q;
 reg [1:0] opcode;
 reg format;
 
-assign start = fu.req_valid;
+assign start = fu.req_valid && fu.req_ready;
 
 always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -109,12 +108,8 @@ always @(*) begin
         IDLE:
         begin
             if (start)
-                next_state = INIT;
-            else
-                next_state = IDLE;
+                next_state = NORMALIZE;
         end
-        INIT:
-            next_state = NORMALIZE;
         NORMALIZE:
             next_state = LOOP;
         LOOP:
@@ -221,26 +216,26 @@ always @(*) begin
                                                        : (z[15] ? 16'hC910 : 16'h36F0)) ^ {16{z_subtract}});
 
     case(current_state)
-        IDLE:
-            fu.req_ready = 1'b1;
-        INIT:
-        begin
-            if (opcode == 2'b00) begin
-                x_next = {fu.req_op2, 4'b0};
-                y_next = {fu.req_op1, 4'b0};
-                z_next = '0;
-            end else if (opcode == 2'b10) begin
-                x_next = {fu.req_op1, 4'b0};
-                y_next = '0;
-                z_next = fu.req_op2;
-            end else if (opcode == 2'b11) begin
-                x_next = {fu.req_op1, 4'b0};
-                y_next = {fu.req_op2, 4'b0};
-                z_next = '0;
-            end else begin
-                x_next = {fu.req_op1, 4'b0};
-                y_next = {fu.req_op1, 4'b0};
-                z_next = '0;
+        IDLE: begin
+            fu.req_ready = rst_n;
+            if (start) begin
+                if (fu.req_opcode[1:0] == 2'b00) begin
+                    x_next = {fu.req_op2, 4'b0};
+                    y_next = {fu.req_op1, 4'b0};
+                    z_next = '0;
+                end else if (fu.req_opcode[1:0] == 2'b10) begin
+                    x_next = {fu.req_op1, 4'b0};
+                    y_next = '0;
+                    z_next = fu.req_op2;
+                end else if (fu.req_opcode[1:0] == 2'b11) begin
+                    x_next = {fu.req_op1, 4'b0};
+                    y_next = {fu.req_op2, 4'b0};
+                    z_next = '0;
+                end else begin
+                    x_next = {fu.req_op1, 4'b0};
+                    y_next = {fu.req_op1, 4'b0};
+                    z_next = '0;
+                end
             end
         end
         NORMALIZE:
